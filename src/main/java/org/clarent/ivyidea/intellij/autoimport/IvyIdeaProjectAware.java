@@ -157,6 +157,6 @@ final class IvyIdeaProjectAware implements ExternalSystemProjectAware {
     @Override
     public void reloadProject(@NotNull ExternalSystemProjectReloadContext context) {
         // starting a resolve saves the open documents, which must happen on the event dispatch thread
-        ApplicationManager.getApplication().invokeLater(() -> ResolveActionHelper.resolveForProject(project, null), project.getDisposed());
+        ApplicationManager.getApplication().invokeLater(() -> ResolveActionHelper.resolveForProject(project, null, false, null), project.getDisposed());
     }
 }

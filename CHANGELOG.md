@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- A notification when a resolve is done, with the number of resolved modules and problems. Automatic resolves only show one when there are problems
+
 ### Fixed
 
 - Fixed "Resolve for All Modules" failing when a module is removed from the project while resolving (thanks to Stijn Vranckx)

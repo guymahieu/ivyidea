@@ -44,6 +44,8 @@
                              instance="org.clarent.ivyidea.intellij.ui.IvyIdeaProjectSettingsComponent"
                              displayName="IvyIDEA"/>
 
+        <notificationGroup id="IvyIDEA" displayType="BALLOON"/>
+
         <iconMapper mappingFile="IvyIdeaIconMappings.json"/>
 
         <cachesInvalidator implementation="org.clarent.ivyidea.intellij.IvyIdeaCachesInvalidator"/>

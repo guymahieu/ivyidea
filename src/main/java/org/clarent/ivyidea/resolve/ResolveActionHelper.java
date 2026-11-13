@@ -29,6 +29,7 @@ import org.clarent.ivyidea.exception.IvyFileReadException;
 import org.clarent.ivyidea.exception.IvySettingsFileReadException;
 import org.clarent.ivyidea.exception.IvySettingsNotFoundException;
 import org.clarent.ivyidea.intellij.IntellijUtils;
+import org.clarent.ivyidea.intellij.IvyIdeaNotifications;
 import org.clarent.ivyidea.intellij.facet.config.IvyIdeaFacetConfiguration;
 import org.clarent.ivyidea.intellij.model.IntellijModuleWrapper;
 import org.clarent.ivyidea.intellij.model.ProjectLibraries;
@@ -45,6 +46,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class ResolveActionHelper {
@@ -55,18 +58,20 @@ public class ResolveActionHelper {
      * @param taskText    Optional: the text to show for this tasks' progress.
      */
     public static void resolveForProject(Project project, String taskText) {
-        resolveForProject(project, taskText, null);
+        resolveForProject(project, taskText, true, null);
     }
 
     /**
      * Resolves the Ivy dependencies for the given Project.
      *
-     * @param project      Mandatory: the Project to resolve for.
-     * @param taskText     Optional: the text to show for this tasks' progress.
-     * @param doneListener Optional: called on the event dispatch thread when the resolve is done, with how it ended.
-     *                     It is not called when there is no project to resolve for.
+     * @param project       Mandatory: the Project to resolve for.
+     * @param taskText      Optional: the text to show for this tasks' progress.
+     * @param notifySuccess false to only show a notification when the resolve finds problems, for resolves the user
+     *                      didn't start
+     * @param doneListener  Optional: called on the event dispatch thread when the resolve is done, with how it ended.
+     *                      It is not called when there is no project to resolve for.
      */
-    public static void resolveForProject(Project project, String taskText, @Nullable Consumer<ResolveResult> doneListener) {
+    public static void resolveForProject(Project project, String taskText, boolean notifySuccess, @Nullable Consumer<ResolveResult> doneListener) {
         if (project == null) {
             return;
         }
@@ -77,7 +82,9 @@ public class ResolveActionHelper {
         FileDocumentManager.getInstance().saveAllDocuments();
         IvyIdeaConfigHelper.decideUseProjectLibraries(project);
         final ResolveAllModulesListener listener = project.getMessageBus().syncPublisher(ResolveAllModulesListener.TOPIC);
+        final AtomicReference<ResolveSummary> summary = new AtomicReference<>();
         final Consumer<ResolveResult> notifyDone = result -> {
+            notifyFinished(project, result, summary.get(), notifySuccess);
             listener.resolveFinished(result);
             if (doneListener != null) {
                 doneListener.accept(result);
@@ -86,6 +93,7 @@ public class ResolveActionHelper {
         listener.resolveStarted();
         ProgressManager.getInstance().run(new IvyIdeaResolveBackgroundTask(project, taskText, notifyDone) {
             public void doResolve(@NotNull ProgressIndicator indicator) throws IvySettingsNotFoundException, IvyFileReadException, IvySettingsFileReadException {
+                final long start = System.nanoTime();
                 clearConsole(project);
 
                 indicator.setText2("Loading IvyIDEA modules");
@@ -105,6 +113,7 @@ public class ResolveActionHelper {
                     updateIntellijModel(module, resolver.getDependencies(), ivyManager.getWorkspaceModules());
                     reportProblems(module, resolver.getProblems());
                 }
+                summary.set(ResolveSummary.of(resolvers, elapsedMillis(start)));
                 // after the module updates, which are queued before it
                 ApplicationManager.getApplication().invokeLater(() -> ApplicationManager.getApplication().runWriteAction(
                         () -> ProjectLibraries.deleteAllUnused(project)), project.getDisposed());
@@ -129,8 +138,11 @@ public class ResolveActionHelper {
         FileDocumentManager.getInstance().saveAllDocuments();
         Project project = module.getProject();
         IvyIdeaConfigHelper.decideUseProjectLibraries(project);
-        ProgressManager.getInstance().run(new IvyIdeaResolveBackgroundTask(project, taskText) {
+        final AtomicReference<ResolveSummary> summary = new AtomicReference<>();
+        final Consumer<ResolveResult> notifyDone = result -> notifyFinished(project, result, summary.get(), true);
+        ProgressManager.getInstance().run(new IvyIdeaResolveBackgroundTask(project, taskText, notifyDone) {
             public void doResolve(@NotNull ProgressIndicator progressIndicator) throws IvySettingsNotFoundException, IvyFileReadException, IvySettingsFileReadException {
+                final long start = System.nanoTime();
                 clearConsole(project);
 
                 progressIndicator.setText2("Loading IvyIDEA modules");
@@ -144,8 +156,20 @@ public class ResolveActionHelper {
                 final IntellijDependencyResolver resolver = resolvers.get(0);
                 updateIntellijModel(module, resolver.getDependencies(), ivyManager.getWorkspaceModules());
                 reportProblems(module, resolver.getProblems());
+                summary.set(ResolveSummary.of(resolvers, elapsedMillis(start)));
             }
         });
+    }
+
+    private static long elapsedMillis(long startNanos) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
+    }
+
+    private static void notifyFinished(Project project, ResolveResult result, @Nullable ResolveSummary summary, boolean notifySuccess) {
+        // a failed resolve already shows an error dialog, and a cancelled one was cancelled by the user
+        if (result == ResolveResult.SUCCEEDED && summary != null) {
+            IvyIdeaNotifications.resolveFinished(project, summary, notifySuccess);
+        }
     }
 
     public static void updateIntellijModel(final Module module, final List<ResolvedDependency> dependencies, final Collection<Module> workspaceModules) {

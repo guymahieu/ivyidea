@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- Fixed the IntelliJ warning that a class will be loaded from another module at runtime than at compile time. The IvyIDEA libraries now come before the dependencies on other IvyIDEA modules
 - Fixed "Resolve for All Modules" failing when a module is removed from the project while resolving (thanks to Stijn Vranckx)
 - Fixed the selected configurations in the IvyIDEA facet being lost when switching to another module without applying
 

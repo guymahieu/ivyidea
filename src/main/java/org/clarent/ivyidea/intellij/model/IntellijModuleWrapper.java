@@ -88,6 +88,7 @@ public class IntellijModuleWrapper implements AutoCloseable {
             resolvedDependency.addTo(this);
         }
         removeDependenciesNotInList(resolvedDependencies);
+        moveLibrariesBeforeWorkspaceModules();
     }
 
     public void close() {
@@ -182,6 +183,36 @@ public class IntellijModuleWrapper implements AutoCloseable {
                 }
             }
         }
+    }
+
+    /**
+     * Moves the IvyIDEA libraries before the first module dependency on an IvyIDEA module of the project. At runtime,
+     * IntelliJ also puts the libraries of the module dependencies on the classpath, in the order of the dependencies,
+     * while compiling only uses the module's own libraries. Ivy resolved the dependencies of this module including
+     * the ones it gets through those modules, so its own libraries must come first, or a class could be loaded from
+     * another version at runtime than the one it was compiled against.
+     */
+    private void moveLibrariesBeforeWorkspaceModules() {
+        final List<OrderEntry> orderEntries = new ArrayList<>(Arrays.asList(intellijModule.getOrderEntries()));
+        int firstModuleIndex = -1;
+        final List<OrderEntry> librariesToMove = new ArrayList<>();
+        for (int i = 0; i < orderEntries.size(); i++) {
+            final OrderEntry orderEntry = orderEntries.get(i);
+            if (firstModuleIndex < 0) {
+                if (orderEntry instanceof ModuleOrderEntry && workspaceModules.contains(((ModuleOrderEntry) orderEntry).getModule())) {
+                    firstModuleIndex = i;
+                }
+            } else if (orderEntry instanceof LibraryOrderEntry
+                    && IvyIdeaConfigHelper.isCreatedLibraryName(((LibraryOrderEntry) orderEntry).getLibraryName())) {
+                librariesToMove.add(orderEntry);
+            }
+        }
+        if (librariesToMove.isEmpty()) {
+            return;
+        }
+        orderEntries.removeAll(librariesToMove);
+        orderEntries.addAll(firstModuleIndex, librariesToMove);
+        intellijModule.rearrangeOrderEntries(orderEntries.toArray(OrderEntry.EMPTY_ARRAY));
     }
 
     /**

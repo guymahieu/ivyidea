@@ -57,7 +57,7 @@ final class IvyIdeaProjectAware implements ExternalSystemProjectAware {
     private static final Logger LOGGER = Logger.getLogger(IvyIdeaProjectAware.class.getName());
 
     // the tracker stores its state for the project under this id
-    private static final ProjectSystemId SYSTEM_ID = new ProjectSystemId("IvyIDEA", "IvyIDEA");
+    static final ProjectSystemId SYSTEM_ID = new ProjectSystemId("IvyIDEA", "IvyIDEA");
 
     private final Project project;
     private final ExternalSystemProjectId projectId;

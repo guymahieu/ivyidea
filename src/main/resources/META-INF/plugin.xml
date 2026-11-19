@@ -55,6 +55,7 @@
         <stepsBeforeRunProvider implementation="org.clarent.ivyidea.intellij.task.ResolveBeforeRunTaskProvider"/>
 
         <postStartupActivity implementation="org.clarent.ivyidea.intellij.autoimport.IvyIdeaAutoImportStartupActivity"/>
+        <externalSystemCrcCalculator implementation="org.clarent.ivyidea.intellij.autoimport.IvyFileCrcCalculator"/>
         <externalIconProvider key="IvyIDEA" implementationClass="org.clarent.ivyidea.intellij.autoimport.IvyIdeaIconProvider"/>
     </extensions>
 </idea-plugin>

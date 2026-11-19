@@ -9,6 +9,10 @@
 - A notification when a resolve is done, with the number of resolved modules and problems. Automatic resolves only show one when there are problems
 - The editor shows the values of the Ivy properties in an ivy file, like `${jetty.version}`, folded in place of the property. Click a value to see the property again. This can be changed in Settings | Editor | General | Code Folding
 
+### Changed
+
+- Changes to the description, author or license of an Ivy module, or to the description of a configuration, no longer resolve the modules again automatically
+
 ### Fixed
 
 - Fixed the IntelliJ warning that a class will be loaded from another module at runtime than at compile time. The IvyIDEA libraries now come before the dependencies on other IvyIDEA modules

@@ -20,13 +20,18 @@ import com.intellij.execution.ui.ConsoleView;
 import com.intellij.facet.FacetManager;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.module.ModuleManager;
+import com.intellij.openapi.module.ModuleUtilCore;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.io.FileUtil;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowManager;
 import org.clarent.ivyidea.intellij.facet.IvyIdeaFacetType;
+import org.clarent.ivyidea.ivy.IvyUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +55,24 @@ public class IntellijUtils {
 
     public static boolean containsIvyIdeaFacet(@Nullable Module module) {
         return module != null && FacetManager.getInstance(module).getFacetByType(IvyIdeaFacetType.ID) != null;
+    }
+
+    /**
+     * Returns the IvyIDEA module whose ivy file is the given file, or {@code null} if it isn't the ivy file of an
+     * IvyIDEA module. The ivy file can have any name and extension; files outside IvyIDEA modules are ruled out
+     * cheaply.
+     */
+    @Nullable
+    public static Module findModuleOfIvyFile(@Nullable VirtualFile file, @NotNull Project project) {
+        if (file == null || project.isDisposed() || file.isDirectory()) {
+            return null;
+        }
+        final Module module = ModuleUtilCore.findModuleForFile(file, project);
+        if (!containsIvyIdeaFacet(module)) {
+            return null;
+        }
+        final File ivyFile = IvyUtil.getIvyFile(module);
+        return ivyFile != null && FileUtil.filesEqual(ivyFile, new File(file.getPath())) ? module : null;
     }
 
     public static ConsoleView getConsoleView(Project project) {

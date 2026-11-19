@@ -7,6 +7,7 @@
 ### Added
 
 - A notification when a resolve is done, with the number of resolved modules and problems. Automatic resolves only show one when there are problems
+- The editor shows the values of the Ivy properties in an ivy file, like `${jetty.version}`, folded in place of the property. Click a value to see the property again. This can be changed in Settings | Editor | General | Code Folding
 
 ### Fixed
 

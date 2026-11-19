@@ -17,18 +17,13 @@
 package org.clarent.ivyidea.intellij.ui;
 
 import com.intellij.ide.FileIconProvider;
-import com.intellij.openapi.module.Module;
-import com.intellij.openapi.module.ModuleUtilCore;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.clarent.ivyidea.intellij.IntellijUtils;
-import org.clarent.ivyidea.ivy.IvyUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
-import java.io.File;
 
 /**
  * Shows the IvyIDEA icon on the ivy file of an IvyIDEA module, whatever its name, instead of the XML icon.
@@ -38,15 +33,7 @@ public class IvyFileIconProvider implements FileIconProvider {
     @Nullable
     @Override
     public Icon getIcon(@NotNull VirtualFile file, int flags, @Nullable Project project) {
-        // called for every file the IDE shows, so rule out other files cheaply first
-        if (project == null || project.isDisposed() || file.isDirectory() || !"xml".equalsIgnoreCase(file.getExtension())) {
-            return null;
-        }
-        final Module module = ModuleUtilCore.findModuleForFile(file, project);
-        if (!IntellijUtils.containsIvyIdeaFacet(module)) {
-            return null;
-        }
-        final File ivyFile = IvyUtil.getIvyFile(module);
-        return ivyFile != null && FileUtil.filesEqual(ivyFile, new File(file.getPath())) ? IvyIdeaIcons.IVYIDEA : null;
+        // called for every file the IDE shows; the lookup rules out other files cheaply
+        return project != null && IntellijUtils.findModuleOfIvyFile(file, project) != null ? IvyIdeaIcons.IVYIDEA : null;
     }
 }

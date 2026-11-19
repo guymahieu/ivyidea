@@ -30,6 +30,7 @@ import org.clarent.ivyidea.exception.IvySettingsFileReadException;
 import org.clarent.ivyidea.exception.IvySettingsNotFoundException;
 import org.clarent.ivyidea.intellij.IntellijUtils;
 import org.clarent.ivyidea.intellij.IvyIdeaNotifications;
+import org.clarent.ivyidea.intellij.editor.IvyFileProperties;
 import org.clarent.ivyidea.intellij.facet.config.IvyIdeaFacetConfiguration;
 import org.clarent.ivyidea.intellij.model.IntellijModuleWrapper;
 import org.clarent.ivyidea.intellij.model.ProjectLibraries;
@@ -104,6 +105,8 @@ public class ResolveActionHelper {
                 final List<IntellijDependencyResolver> resolvers = IvyIdeaConfigHelper.isResolveInParallel(project)
                         ? modulesResolver.resolveInParallel(modules)
                         : modulesResolver.resolveOneByOne(modules);
+                // the editor shows the values of the Ivy properties in the ivy files
+                IvyFileProperties.getInstance(project).update(ivyManager.getConfiguredSettings());
                 if (indicator.isCanceled()) {
                     return;
                 }
@@ -149,6 +152,8 @@ public class ResolveActionHelper {
                 final IvyManager ivyManager = IvyManager.forProject(project);
                 final List<IntellijDependencyResolver> resolvers = new ModulesResolver(project, ivyManager, progressIndicator)
                         .resolveOneByOne(Collections.singletonList(module));
+                // the editor shows the values of the Ivy properties in the ivy files
+                IvyFileProperties.getInstance(project).update(ivyManager.getConfiguredSettings());
                 if (resolvers.isEmpty()) {
                     // the module is disposed, so it was skipped
                     return;

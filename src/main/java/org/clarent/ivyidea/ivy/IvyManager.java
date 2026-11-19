@@ -76,6 +76,18 @@ public class IvyManager {
     }
 
     /**
+     * Returns the Ivy settings configured so far, for each module that needed them, like the resolved modules and,
+     * when dependencies on other modules are detected, the workspace modules.
+     */
+    public synchronized Map<Module, IvySettings> getConfiguredSettings() {
+        final Map<Module, IvySettings> settings = new HashMap<>();
+        for (Map.Entry<Module, Ivy> entry : configuredIvyInstances.entrySet()) {
+            settings.put(entry.getKey(), entry.getValue().getSettings());
+        }
+        return settings;
+    }
+
+    /**
      * Returns the module descriptor parsed from the ivy file of the given module, or {@code null} if the module has
      * no ivy file, its ivy file can't be parsed, or the module is disposed. The result is cached.
      */

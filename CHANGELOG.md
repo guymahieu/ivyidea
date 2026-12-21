@@ -13,6 +13,7 @@
 ### Changed
 
 - Changes to the description, author or license of an Ivy module, or to the description of a configuration, no longer resolve the modules again automatically
+- "Remove All Resolved Libraries" asks for confirmation first
 
 ### Fixed
 

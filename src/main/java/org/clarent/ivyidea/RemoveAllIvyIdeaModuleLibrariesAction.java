@@ -26,6 +26,7 @@ import com.intellij.openapi.module.Module;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.MessageDialogBuilder;
 import org.clarent.ivyidea.config.IvyIdeaConfigHelper;
 import org.clarent.ivyidea.intellij.IntellijUtils;
 import org.clarent.ivyidea.intellij.model.IntellijModuleWrapper;
@@ -44,7 +45,7 @@ public class RemoveAllIvyIdeaModuleLibrariesAction extends AnAction {
 
     public void actionPerformed(AnActionEvent e) {
         final Project project = PlatformDataKeys.PROJECT.getData(e.getDataContext());
-        if (project == null) {
+        if (project == null || !confirm(project)) {
             return;
         }
         // before the libraries that it may depend on are removed
@@ -66,6 +67,20 @@ public class RemoveAllIvyIdeaModuleLibrariesAction extends AnAction {
                         () -> ProjectLibraries.deleteAllUnused(project)), ModalityState.nonModal());
             }
         });
+    }
+
+    /**
+     * Asks whether to remove the libraries, as the action is easily chosen instead of "Resolve for All Modules", just
+     * above it in the menu.
+     */
+    private static boolean confirm(Project project) {
+        final int moduleCount = IntellijUtils.getAllModulesWithIvyIdeaFacet(project).length;
+        final String modules = moduleCount + (moduleCount == 1 ? " module" : " modules");
+        return MessageDialogBuilder.okCancel("Remove All Resolved Libraries",
+                        "Remove the resolved libraries of " + modules + "?\nResolve again to restore them.")
+                .yesText("Remove")
+                .asWarning()
+                .ask(project);
     }
 
     @Override

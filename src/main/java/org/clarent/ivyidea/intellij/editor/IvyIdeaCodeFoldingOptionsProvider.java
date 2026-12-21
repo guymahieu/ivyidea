@@ -28,5 +28,8 @@ public class IvyIdeaCodeFoldingOptionsProvider extends BeanConfigurable<IvyIdeaF
         super(IvyIdeaFoldingSettings.getInstance(), "IvyIDEA");
         final IvyIdeaFoldingSettings settings = getInstance();
         checkBox("Property references", settings::isCollapsePropertyReferences, settings::setCollapsePropertyReferences);
+        checkBox("Module info", settings::isCollapseInfo, settings::setCollapseInfo);
+        checkBox("Configurations", settings::isCollapseConfigurations, settings::setCollapseConfigurations);
+        checkBox("Publications", settings::isCollapsePublications, settings::setCollapsePublications);
     }
 }

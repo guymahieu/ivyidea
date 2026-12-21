@@ -33,6 +33,9 @@ import org.jetbrains.annotations.NotNull;
 public final class IvyIdeaFoldingSettings implements PersistentStateComponent<IvyIdeaFoldingSettings> {
 
     private boolean collapsePropertyReferences = true;
+    private boolean collapseInfo = true;
+    private boolean collapseConfigurations = true;
+    private boolean collapsePublications = true;
 
     public static IvyIdeaFoldingSettings getInstance() {
         return ApplicationManager.getApplication().getService(IvyIdeaFoldingSettings.class);
@@ -47,6 +50,39 @@ public final class IvyIdeaFoldingSettings implements PersistentStateComponent<Iv
 
     public void setCollapsePropertyReferences(boolean collapsePropertyReferences) {
         this.collapsePropertyReferences = collapsePropertyReferences;
+    }
+
+    /**
+     * Whether the content of the {@code <info>} element of the ivy files is folded when a file is opened.
+     */
+    public boolean isCollapseInfo() {
+        return collapseInfo;
+    }
+
+    public void setCollapseInfo(boolean collapseInfo) {
+        this.collapseInfo = collapseInfo;
+    }
+
+    /**
+     * Whether the content of the {@code <configurations>} element of the ivy files is folded when a file is opened.
+     */
+    public boolean isCollapseConfigurations() {
+        return collapseConfigurations;
+    }
+
+    public void setCollapseConfigurations(boolean collapseConfigurations) {
+        this.collapseConfigurations = collapseConfigurations;
+    }
+
+    /**
+     * Whether the content of the {@code <publications>} element of the ivy files is folded when a file is opened.
+     */
+    public boolean isCollapsePublications() {
+        return collapsePublications;
+    }
+
+    public void setCollapsePublications(boolean collapsePublications) {
+        this.collapsePublications = collapsePublications;
     }
 
     @Override

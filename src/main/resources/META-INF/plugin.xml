@@ -39,6 +39,7 @@
         <library.type implementation="org.clarent.ivyidea.intellij.model.IvyIdeaLibraryType"/>
         <fileIconProvider implementation="org.clarent.ivyidea.intellij.ui.IvyFileIconProvider"/>
         <lang.foldingBuilder language="XML" implementationClass="org.clarent.ivyidea.intellij.editor.IvyFilePropertyFoldingBuilder"/>
+        <lang.foldingBuilder language="XML" implementationClass="org.clarent.ivyidea.intellij.editor.IvyFileSectionFoldingBuilder"/>
         <codeFoldingOptionsProvider instance="org.clarent.ivyidea.intellij.editor.IvyIdeaCodeFoldingOptionsProvider"/>
         <framework.detector implementation="org.clarent.ivyidea.intellij.facet.IvyIdeaFacetDetector"/>
 

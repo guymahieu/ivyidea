@@ -21,7 +21,13 @@ kotlin {
 
 // Configure project's dependencies
 repositories {
-    mavenCentral()
+    mavenCentral {
+        // the IntelliJ Platform artifacts aren't on Maven Central; without this, Gradle asks it for every version
+        // range of them, and a rate-limited request (429 on CI) fails the build
+        content {
+            excludeGroupByRegex("com\\.jetbrains\\.intellij(\\..*)?")
+        }
+    }
 
     // IntelliJ Platform Gradle Plugin Repositories Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-repositories-extension.html
     intellijPlatform {

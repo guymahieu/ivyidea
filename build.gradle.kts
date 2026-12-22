@@ -131,6 +131,16 @@ changelog {
 
 // Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
 kover {
+    currentProject {
+        // the IntelliJ Platform Gradle Plugin adds a testUi task and source set for Starter UI tests, which this
+        // plugin hasn't got; Kover would run that task, which can't resolve the UI test driver for an IDE this old
+        instrumentation {
+            disabledForTestTasks.add("testUi")
+        }
+        sources {
+            excludedSourceSets.add("testUi")
+        }
+    }
     reports {
         total {
             xml {
